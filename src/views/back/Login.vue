@@ -1,0 +1,204 @@
+<template>
+  <div class="login-wrap">
+    <div class="login-top">
+      <h2><img src="@/assets/images/logo.png">预约陪诊管理系统</h2>
+    </div>
+    <div class="login-box">
+      <div class="login-left">
+        <img src="@/assets/images/login-bg.jpg">
+      </div>
+      <div class="login-right">
+        <div class="login-title">系统登录</div>
+        <el-form ref="form" :model="form" :rules="rules" label-width="0px" class="login-content">
+          <el-form-item prop="username">
+            <el-input prefix-icon="el-icon-user-solid" type="text" v-model="form.username" placeholder="请输入账号" autocomplete="off"></el-input>
+          </el-form-item>
+          <el-form-item prop="password">
+            <el-input prefix-icon="el-icon-lock" type="password" v-model="form.password" show-password placeholder="请输入密码" autocomplete="new-password"></el-input>
+          </el-form-item>
+          <el-form-item prop="role">
+            <el-select v-model="form.role" placeholder="请选择身份" clearable>
+              <el-option label="用户" :value="2"></el-option>
+              <el-option label="陪诊师" :value="1"></el-option>
+              <el-option label="管理员" :value="0"></el-option>
+              <i class="el-icon-circle-check el-input__icon" slot="prefix"></i>
+            </el-select>
+          </el-form-item>
+          <el-form-item prop="captcha">
+            <el-input prefix-icon="el-icon-key" class="captcha" @keydown.enter.native="handleLogin" v-model="form.captcha" placeholder="请输入验证码">
+              <template slot="append">
+                <img :src="url" @click="randomCode" class="login-code-img" />
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item>
+            <div class="login-btn">
+              <el-button type="primary" @click="handleLogin">点击登录</el-button>
+            </div>
+            <router-link class="register" to="/register">没有账号？去注册</router-link>
+          </el-form-item>
+
+        </el-form>
+      </div>
+
+    </div>
+  </div>
+
+</template>
+
+<script>
+
+export default {
+  name: "Login",
+  data() {
+    return {
+      form: {},
+      rules: {
+        username: [
+          { required: true, message: '请输入账号', trigger: 'blur' },
+        ],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' },
+        ],
+        role: [
+          { required: true, message: '请选择身份', trigger: 'blur' },
+        ],
+        captcha: [
+          { required: true, message: '请输入验证码', trigger: 'blur' },
+        ],
+      },
+      url: ''
+    }
+  },
+  mounted() {
+    this.randomCode();
+  },
+  methods: {
+    randomCode() {
+      this.$http.get("/captcha/4/100/28").then(res => {
+        this.url = "data:image/png;base64," + res.data;
+      })
+    },
+
+    handleLogin() {
+      this.$refs['form'].validate((valid) => {
+        if (valid) {
+          this.$http.post("/login", this.form).then(res => {
+            if (res.code === 200) {
+              this.$message({
+                type: "success",
+                message: "登录成功"
+              })
+              this.$store.commit('LOGIN', res.data)
+              this.$router.push("/")
+            } else {
+              this.$message({
+                type: "error",
+                message: res.msg
+              })
+            }
+          })
+        }
+      })
+    }
+  }
+}
+</script>
+
+<style scoped>
+.login-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to left, rgb(232 140 237), rgb(75 18 76));
+}
+
+.login-top {
+  background: #fff;
+}
+
+.login-top h2 {
+  height: 60px;
+  margin-left: 20px;
+  line-height: 60px;
+  font-size: 20px;
+}
+
+.login-top h2 img {
+  width: 30px;
+  height: 30px;
+  margin-right: 3px;
+  vertical-align: middle;
+  margin-top: -4px;
+}
+
+.login-box {
+  overflow: hidden;
+  width: 70%;
+  margin: 70px auto;
+  background: #fff;
+  border-radius: 10px;
+  height: 400px;
+}
+
+.login-left {
+  float: left;
+  width: 70%;
+  height: 100%;
+  border-right: 1px solid #eee;
+  text-align: center;
+}
+
+.login-left img {
+  width: 100%;
+  height: 100%;
+}
+.login-right {
+  width: 30%;
+  min-height: 360px;
+  max-width: 420px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+  padding: 30px 35px;
+  float: right;
+}
+
+.login-title {
+  width: 100%;
+  line-height: 60px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.login-content .el-form-item {
+  margin-bottom: 20px;
+}
+
+.login-btn {
+  text-align: center;
+}
+.login-btn button {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.register {
+  float: right;
+  cursor: pointer;
+  font-size: 12px;
+  color: #409eff;
+  display: block;
+  height: 20px;
+}
+
+::v-deep .captcha .el-input-group__append {
+  padding: 0;
+  height: 28px;
+  border: none;
+}
+
+::v-deep .captcha .el-input-group__append img {
+  height: 26px;
+}
+</style>
